@@ -1,3 +1,11 @@
+// ignore_for_file: unnecessary_library_name
+
+/// Public API for the Sheetloom package.
+///
+/// Import this library to access the workbook models, repository contracts,
+/// cache helpers, network helpers, and ready-to-use viewer widgets.
+library sheetloom;
+
 export 'src/data/cached_workbook_repository.dart';
 export 'src/data/dio_workbook_remote_data_source.dart';
 export 'src/data/hive_workbook_cache_store.dart';

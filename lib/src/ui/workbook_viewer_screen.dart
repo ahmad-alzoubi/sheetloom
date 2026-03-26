@@ -5,7 +5,13 @@ import '../models/workbook_model.dart';
 import 'spreadsheet_viewport.dart';
 import 'workbook_viewer_strings.dart';
 
+/// Full-screen workbook experience with loading, sheet switching, and editing.
+///
+/// This widget wires together a [WorkbookRepository], the active user
+/// identifier, and the built-in [SpreadsheetViewport] to offer a ready-to-use
+/// workbook flow.
 class WorkbookViewerScreen extends StatefulWidget {
+  /// Creates a workbook viewer screen.
   const WorkbookViewerScreen({
     super.key,
     required this.fileId,
@@ -15,10 +21,19 @@ class WorkbookViewerScreen extends StatefulWidget {
     this.strings = const WorkbookViewerStrings(),
   });
 
+  /// Numeric identifier of the file to load from the repository.
   final int fileId;
+
+  /// Human-readable workbook title shown in the app bar.
   final String fileName;
+
+  /// User identifier used for state and sheet requests.
   final String userId;
+
+  /// Repository responsible for manifest, sheet, and state operations.
   final WorkbookRepository repository;
+
+  /// Localizable strings and builders used by the screen.
   final WorkbookViewerStrings strings;
 
   @override

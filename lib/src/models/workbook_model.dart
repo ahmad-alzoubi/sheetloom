@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 
 @immutable
+/// Immutable workbook manifest used by the viewer and repositories.
 class WorkbookModel {
+  /// Creates a workbook manifest.
   const WorkbookModel({
     required this.schemaVersion,
     required this.workbookId,
@@ -13,15 +15,31 @@ class WorkbookModel {
     required this.sheets,
   });
 
+  /// Schema version used by the backend payload contract.
   final int schemaVersion;
+
+  /// Stable workbook identifier from the backend.
   final String workbookId;
+
+  /// File identifier that owns this workbook.
   final int fileId;
+
+  /// Workbook version used for cache keys and state synchronization.
   final int version;
+
+  /// Display name shown to end users.
   final String displayName;
+
+  /// Locale associated with workbook content.
   final String locale;
+
+  /// Shared style definitions referenced by cells.
   final List<CellStyleModel> styles;
+
+  /// Manifest entries for every available sheet.
   final List<SheetModel> sheets;
 
+  /// Builds a workbook manifest from JSON.
   factory WorkbookModel.fromJson(Map<String, dynamic> json) {
     return WorkbookModel(
       schemaVersion: _asInt(json['schemaVersion']) ?? 1,
@@ -49,6 +67,7 @@ class WorkbookModel {
     );
   }
 
+  /// Serializes this workbook manifest to JSON.
   Map<String, dynamic> toJson() {
     return {
       'schemaVersion': schemaVersion,
@@ -62,6 +81,7 @@ class WorkbookModel {
     };
   }
 
+  /// Returns a style by identifier, or `null` when not found.
   CellStyleModel? styleById(String? styleId) {
     if (styleId == null || styleId.isEmpty) {
       return null;
@@ -75,6 +95,7 @@ class WorkbookModel {
     return null;
   }
 
+  /// Returns a sheet by identifier, or `null` when not found.
   SheetModel? sheetById(String sheetId) {
     for (final sheet in sheets) {
       if (sheet.id == sheetId) {
@@ -84,6 +105,7 @@ class WorkbookModel {
     return null;
   }
 
+  /// Returns a copy of the workbook manifest with one sheet replaced.
   WorkbookModel copyWithSheet(SheetModel sheet) {
     return WorkbookModel(
       schemaVersion: schemaVersion,
@@ -101,7 +123,9 @@ class WorkbookModel {
 }
 
 @immutable
+/// Immutable sheet payload containing dimensions, merges, and cells.
 class SheetModel {
+  /// Creates a sheet payload.
   const SheetModel({
     required this.id,
     required this.name,
@@ -115,17 +139,37 @@ class SheetModel {
     this.cells = const [],
   });
 
+  /// Stable sheet identifier.
   final String id;
+
+  /// Display name shown in the sheet picker.
   final String name;
+
+  /// Total row count, excluding the synthetic header row shown by the UI.
   final int rows;
+
+  /// Total column count, excluding the synthetic row-number column.
   final int columns;
+
+  /// Default row height used when no override exists.
   final double defaultRowHeight;
+
+  /// Default column width used when no override exists.
   final double defaultColumnWidth;
+
+  /// List of merged cell regions for this sheet.
   final List<MergedRangeModel> mergedRanges;
+
+  /// Per-row sizing and visibility overrides.
   final List<RowDimensionModel> rowDimensions;
+
+  /// Per-column sizing and visibility overrides.
   final List<ColumnDimensionModel> columnDimensions;
+
+  /// Materialized cell payloads for the sheet.
   final List<CellModel> cells;
 
+  /// Builds a sheet payload from JSON.
   factory SheetModel.fromJson(Map<String, dynamic> json) {
     return SheetModel(
       id: json['id']?.toString() ?? '',
@@ -169,6 +213,7 @@ class SheetModel {
     );
   }
 
+  /// Serializes this sheet payload to JSON.
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -188,6 +233,7 @@ class SheetModel {
     };
   }
 
+  /// Returns the cell at a given row and column, if present.
   CellModel? cellAt(int row, int col) {
     for (final cell in cells) {
       if (cell.row == row && cell.col == col) {
@@ -197,6 +243,7 @@ class SheetModel {
     return null;
   }
 
+  /// Returns the merged range that contains a cell, if any.
   MergedRangeModel? mergedRangeAt(int row, int col) {
     for (final range in mergedRanges) {
       if (range.contains(row, col)) {
@@ -206,6 +253,7 @@ class SheetModel {
     return null;
   }
 
+  /// Resolves the effective row height after applying row overrides.
   double resolvedRowHeight(int row) {
     for (final dimension in rowDimensions) {
       if (dimension.row == row) {
@@ -215,6 +263,7 @@ class SheetModel {
     return defaultRowHeight;
   }
 
+  /// Resolves the effective column width after applying column overrides.
   double resolvedColumnWidth(int col) {
     for (final dimension in columnDimensions) {
       if (dimension.col == col) {
@@ -226,7 +275,9 @@ class SheetModel {
 }
 
 @immutable
+/// Immutable cell payload used by the viewer.
 class CellModel {
+  /// Creates a cell payload.
   const CellModel({
     required this.row,
     required this.col,
@@ -238,15 +289,31 @@ class CellModel {
     required this.styleId,
   });
 
+  /// One-based row index.
   final int row;
+
+  /// One-based column index.
   final int col;
+
+  /// Backend-provided cell type.
   final String type;
+
+  /// Raw cell value before formatting.
   final dynamic rawValue;
+
+  /// Display text rendered by the viewer.
   final String displayValue;
+
+  /// Original formula, if the backend exposes it.
   final String? formula;
+
+  /// Whether the cell can be edited in the viewer.
   final bool isEditable;
+
+  /// Identifier of the style definition used by this cell.
   final String? styleId;
 
+  /// Builds a cell payload from JSON.
   factory CellModel.fromJson(Map<String, dynamic> json) {
     return CellModel(
       row: _asInt(json['row']) ?? 0,
@@ -260,6 +327,7 @@ class CellModel {
     );
   }
 
+  /// Serializes this cell payload to JSON.
   Map<String, dynamic> toJson() {
     return {
       'row': row,
@@ -273,6 +341,7 @@ class CellModel {
     };
   }
 
+  /// Returns a copy of the cell with a replacement raw value and display text.
   CellModel copyWithPatch(dynamic nextRawValue) {
     final nextDisplayValue = switch (nextRawValue) {
       null => '',
@@ -293,7 +362,9 @@ class CellModel {
 }
 
 @immutable
+/// Shared style definition referenced by workbook cells.
 class CellStyleModel {
+  /// Creates a cell style definition.
   const CellStyleModel({
     required this.id,
     required this.fontSize,
@@ -308,18 +379,40 @@ class CellStyleModel {
     required this.wrapText,
   });
 
+  /// Unique style identifier used by cells.
   final String id;
+
+  /// Font size used by the viewer, if provided.
   final double? fontSize;
+
+  /// Numeric font weight, usually in CSS-like values such as 400 or 700.
   final int? fontWeight;
+
+  /// Text color as a hex string.
   final String? textColor;
+
+  /// Background color as a hex string.
   final String? backgroundColor;
+
+  /// Horizontal alignment hint.
   final String? horizontalAlign;
+
+  /// Vertical alignment hint.
   final String? verticalAlign;
+
+  /// Border definition for the cell.
   final CellBorderModel border;
+
+  /// Preferred text direction for rendered content.
   final String? textDirection;
+
+  /// Number format hint from the backend, if exposed.
   final String? numberFormat;
+
+  /// Whether the text should wrap instead of ellipsizing.
   final bool wrapText;
 
+  /// Builds a cell style from JSON.
   factory CellStyleModel.fromJson(Map<String, dynamic> json) {
     return CellStyleModel(
       id: json['id']?.toString() ?? '',
@@ -338,6 +431,7 @@ class CellStyleModel {
     );
   }
 
+  /// Serializes this style definition to JSON.
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -356,14 +450,24 @@ class CellStyleModel {
 }
 
 @immutable
+/// Border definition for the four sides of a cell.
 class CellBorderModel {
+  /// Creates a border definition.
   const CellBorderModel({this.top, this.right, this.bottom, this.left});
 
+  /// Top border edge.
   final CellBorderEdgeModel? top;
+
+  /// Right border edge.
   final CellBorderEdgeModel? right;
+
+  /// Bottom border edge.
   final CellBorderEdgeModel? bottom;
+
+  /// Left border edge.
   final CellBorderEdgeModel? left;
 
+  /// Builds a border definition from JSON.
   factory CellBorderModel.fromJson(Map<String, dynamic> json) {
     CellBorderEdgeModel? parseEdge(String key) {
       final value = _asMap(json[key]);
@@ -381,6 +485,7 @@ class CellBorderModel {
     );
   }
 
+  /// Serializes this border definition to JSON.
   Map<String, dynamic> toJson() {
     return {
       if (top != null) 'top': top!.toJson(),
@@ -392,17 +497,25 @@ class CellBorderModel {
 }
 
 @immutable
+/// Single border edge definition for one side of a cell.
 class CellBorderEdgeModel {
+  /// Creates a border edge definition.
   const CellBorderEdgeModel({
     required this.color,
     required this.width,
     required this.style,
   });
 
+  /// Edge color as a hex string.
   final String? color;
+
+  /// Edge width in logical pixels.
   final double? width;
+
+  /// Backend-provided border style descriptor.
   final String? style;
 
+  /// Builds a border edge from JSON.
   factory CellBorderEdgeModel.fromJson(Map<String, dynamic> json) {
     return CellBorderEdgeModel(
       color: json['color']?.toString(),
@@ -411,13 +524,16 @@ class CellBorderEdgeModel {
     );
   }
 
+  /// Serializes this border edge to JSON.
   Map<String, dynamic> toJson() {
     return {'color': color, 'width': width, 'style': style};
   }
 }
 
 @immutable
+/// Rectangular merge definition spanning one or more cells.
 class MergedRangeModel {
+  /// Creates a merged range.
   const MergedRangeModel({
     required this.startRow,
     required this.startCol,
@@ -425,11 +541,19 @@ class MergedRangeModel {
     required this.endCol,
   });
 
+  /// First row in the merged range.
   final int startRow;
+
+  /// First column in the merged range.
   final int startCol;
+
+  /// Last row in the merged range.
   final int endRow;
+
+  /// Last column in the merged range.
   final int endCol;
 
+  /// Builds a merged range from JSON.
   factory MergedRangeModel.fromJson(Map<String, dynamic> json) {
     return MergedRangeModel(
       startRow: _asInt(json['startRow']) ?? 0,
@@ -439,6 +563,7 @@ class MergedRangeModel {
     );
   }
 
+  /// Serializes this merged range to JSON.
   Map<String, dynamic> toJson() {
     return {
       'startRow': startRow,
@@ -448,25 +573,35 @@ class MergedRangeModel {
     };
   }
 
+  /// Returns whether the given cell position falls inside this range.
   bool contains(int row, int col) {
     return row >= startRow && row <= endRow && col >= startCol && col <= endCol;
   }
 
+  /// Whether the range collapses to a single cell.
   bool get isSingleCell => startRow == endRow && startCol == endCol;
 }
 
 @immutable
+/// Row-specific sizing and visibility override.
 class RowDimensionModel {
+  /// Creates a row dimension override.
   const RowDimensionModel({
     required this.row,
     required this.height,
     required this.hidden,
   });
 
+  /// One-based row index.
   final int row;
+
+  /// Effective row height.
   final double height;
+
+  /// Whether the row is hidden.
   final bool hidden;
 
+  /// Builds a row dimension override from JSON.
   factory RowDimensionModel.fromJson(Map<String, dynamic> json) {
     return RowDimensionModel(
       row: _asInt(json['row']) ?? 0,
@@ -475,23 +610,32 @@ class RowDimensionModel {
     );
   }
 
+  /// Serializes this row dimension override to JSON.
   Map<String, dynamic> toJson() {
     return {'row': row, 'height': height, 'hidden': hidden};
   }
 }
 
 @immutable
+/// Column-specific sizing and visibility override.
 class ColumnDimensionModel {
+  /// Creates a column dimension override.
   const ColumnDimensionModel({
     required this.col,
     required this.width,
     required this.hidden,
   });
 
+  /// One-based column index.
   final int col;
+
+  /// Effective column width.
   final double width;
+
+  /// Whether the column is hidden.
   final bool hidden;
 
+  /// Builds a column dimension override from JSON.
   factory ColumnDimensionModel.fromJson(Map<String, dynamic> json) {
     return ColumnDimensionModel(
       col: _asInt(json['col']) ?? 0,
@@ -500,13 +644,16 @@ class ColumnDimensionModel {
     );
   }
 
+  /// Serializes this column dimension override to JSON.
   Map<String, dynamic> toJson() {
     return {'col': col, 'width': width, 'hidden': hidden};
   }
 }
 
 @immutable
+/// Persisted workbook state for a user and workbook version.
 class WorkbookStateModel {
+  /// Creates a workbook state payload.
   const WorkbookStateModel({
     required this.fileId,
     required this.version,
@@ -514,11 +661,19 @@ class WorkbookStateModel {
     this.updatedAt,
   });
 
+  /// File identifier that owns the workbook state.
   final int fileId;
+
+  /// Workbook version this state belongs to.
   final int version;
+
+  /// Sparse list of edited cells.
   final List<WorkbookCellPatch> patches;
+
+  /// Optional backend-provided timestamp for the last update.
   final String? updatedAt;
 
+  /// Builds workbook state from JSON.
   factory WorkbookStateModel.fromJson(Map<String, dynamic> json) {
     return WorkbookStateModel(
       fileId: _asInt(json['fileId']) ?? 0,
@@ -535,6 +690,7 @@ class WorkbookStateModel {
     );
   }
 
+  /// Serializes workbook state to JSON.
   Map<String, dynamic> toJson() {
     return {
       'fileId': fileId,
@@ -546,7 +702,9 @@ class WorkbookStateModel {
 }
 
 @immutable
+/// Sparse representation of a single edited cell.
 class WorkbookCellPatch {
+  /// Creates a workbook cell patch.
   const WorkbookCellPatch({
     required this.sheetId,
     required this.row,
@@ -554,11 +712,19 @@ class WorkbookCellPatch {
     required this.rawValue,
   });
 
+  /// Identifier of the sheet that owns the cell.
   final String sheetId;
+
+  /// One-based row index of the patched cell.
   final int row;
+
+  /// One-based column index of the patched cell.
   final int col;
+
+  /// Replacement raw value to persist.
   final dynamic rawValue;
 
+  /// Builds a cell patch from JSON.
   factory WorkbookCellPatch.fromJson(Map<String, dynamic> json) {
     return WorkbookCellPatch(
       sheetId: json['sheetId']?.toString() ?? '',
@@ -568,10 +734,12 @@ class WorkbookCellPatch {
     );
   }
 
+  /// Serializes this cell patch to JSON.
   Map<String, dynamic> toJson() {
     return {'sheetId': sheetId, 'row': row, 'col': col, 'rawValue': rawValue};
   }
 
+  /// Stable map key in the form `sheetId:row:col`.
   String get key => '$sheetId:$row:$col';
 }
 

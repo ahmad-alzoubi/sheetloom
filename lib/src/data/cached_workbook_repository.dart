@@ -4,18 +4,30 @@ import '../models/workbook_model.dart';
 import 'hive_workbook_cache_store.dart';
 import 'workbook_repository.dart';
 
+/// Offline-first repository that combines a remote data source with local cache.
+///
+/// This repository mirrors the workflow commonly used in workbook-driven apps:
+/// fetch manifests and sheets from a backend, cache them locally, allow sparse
+/// edits while offline, and sync pending patches later.
 class CachedWorkbookRepository implements WorkbookRepository {
+  /// Creates a cached workbook repository.
   CachedWorkbookRepository({
     required this.remote,
     required this.isConnected,
     required this.cacheStore,
   });
 
+  /// Remote source used for manifest, sheet, and state requests.
   final WorkbookRemoteDataSource remote;
+
+  /// Callback used to determine whether network-backed requests can run.
   final WorkbookConnectionChecker isConnected;
+
+  /// Local cache store used for manifests, sheets, and pending edits.
   final HiveWorkbookCacheStore cacheStore;
 
   @override
+  /// Loads the workbook manifest, preferring cache when possible.
   Future<WorkbookModel> loadManifest({
     required int fileId,
     bool forceRefresh = false,
@@ -48,6 +60,7 @@ class CachedWorkbookRepository implements WorkbookRepository {
   }
 
   @override
+  /// Loads a sheet payload, using local cache as an offline fallback.
   Future<SheetModel> loadSheet({
     required int fileId,
     required int version,
@@ -97,6 +110,7 @@ class CachedWorkbookRepository implements WorkbookRepository {
   }
 
   @override
+  /// Loads the persisted workbook state and opportunistically syncs pending data.
   Future<WorkbookStateModel> loadState({
     required int fileId,
     required int version,
@@ -145,6 +159,7 @@ class CachedWorkbookRepository implements WorkbookRepository {
   }
 
   @override
+  /// Saves sparse workbook state locally first, then attempts remote sync.
   Future<WorkbookStateModel> saveState({
     required int fileId,
     required int version,
@@ -207,6 +222,7 @@ class CachedWorkbookRepository implements WorkbookRepository {
     }
   }
 
+  /// Flushes pending offline state for a single workbook and user.
   Future<void> syncPendingState({
     required int fileId,
     required String userId,

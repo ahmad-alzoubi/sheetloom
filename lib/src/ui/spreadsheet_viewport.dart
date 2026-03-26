@@ -3,7 +3,9 @@ import 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 
 import '../models/workbook_model.dart';
 
+/// Scrollable spreadsheet viewport with pinned headers and merged cell support.
 class SpreadsheetViewport extends StatefulWidget {
+  /// Creates a spreadsheet viewport for a single sheet.
   const SpreadsheetViewport({
     super.key,
     required this.workbook,
@@ -12,9 +14,16 @@ class SpreadsheetViewport extends StatefulWidget {
     required this.onEditCell,
   });
 
+  /// Workbook manifest that provides shared styles.
   final WorkbookModel workbook;
+
+  /// Sheet payload rendered by this viewport.
   final SheetModel sheet;
+
+  /// Sparse patches keyed by `sheetId:row:col`.
   final Map<String, WorkbookCellPatch> patchesByKey;
+
+  /// Callback triggered when an editable cell is tapped.
   final ValueChanged<CellModel> onEditCell;
 
   @override

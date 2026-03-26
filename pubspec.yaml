@@ -1,6 +1,6 @@
 name: sheetloom
 description: "An open-source Flutter package for workbook rendering, sparse cell editing, offline caching, and REST-based sheet synchronization."
-version: 0.1.0
+version: 0.1.1
 homepage: https://github.com/ahmad-alzoubi/sheetloom
 repository: https://github.com/ahmad-alzoubi/sheetloom
 issue_tracker: https://github.com/ahmad-alzoubi/sheetloom/issues

@@ -1,3 +1,8 @@
+## 0.1.1
+
+* Expanded Dart API documentation across repositories, cache helpers, models,
+  and UI classes to improve pub.dev documentation coverage.
+
 ## 0.1.0
 
 * Added workbook manifest, sheet, style, and patch models.
